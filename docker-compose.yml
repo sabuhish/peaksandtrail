@@ -8,8 +8,11 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+    # Bound to localhost only: the backend reaches the DB over the Docker network
+    # (DB_HOST=db). From your laptop use an SSH tunnel:
+    #   ssh -L 5432:localhost:5432 root@<server>
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -27,7 +30,7 @@ services:
     env_file:
       - .env
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"  # public access goes through nginx (/api/)
     depends_on:
       db:
         condition: service_healthy
@@ -42,7 +45,7 @@ services:
         VITE_API_URL: ${VITE_API_URL}
     container_name: tour_management_frontend
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"  # public access goes through nginx (/)
     depends_on:
       - backend
     restart: unless-stopped
