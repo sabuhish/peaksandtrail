@@ -1,4 +1,6 @@
-version: '3.8'
+# Pin the project name so container/volume names (e.g. peaksandtrail_postgres_data)
+# don't depend on the checkout folder's name.
+name: peaksandtrail
 
 services:
   db:
