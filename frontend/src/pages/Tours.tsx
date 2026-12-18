@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toursService } from '@/services/tours'
 import type { Tour, TourCreate } from '@/types'
@@ -16,8 +16,14 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Plus, Pencil, Trash2, Eye, ArrowLeft } from 'lucide-react'
-import MDEditor from '@uiw/react-md-editor'
 import ReactMarkdown from 'react-markdown'
+
+// The editor (~330 KB gzipped, incl. a syntax highlighter) is only needed in the
+// create/edit dialog, so load it on demand instead of with the tours list.
+const MDEditor = lazy(() => import('@uiw/react-md-editor'))
+const editorFallback = (height: number) => (
+  <div className="rounded-md border bg-muted animate-pulse" style={{ height }} />
+)
 import '@uiw/react-md-editor/markdown-editor.css'
 import '@uiw/react-markdown-preview/markdown.css'
 
@@ -257,12 +263,14 @@ export default function Tours() {
               <div className="grid gap-2">
                 <Label htmlFor="plan">Tour Plan</Label>
                 <div data-color-mode="light">
-                  <MDEditor
-                    value={formData.plan}
-                    onChange={(value) => setFormData({ ...formData, plan: value || '' })}
-                    preview="edit"
-                    height={300}
-                  />
+                  <Suspense fallback={editorFallback(300)}>
+                    <MDEditor
+                      value={formData.plan}
+                      onChange={(value) => setFormData({ ...formData, plan: value || '' })}
+                      preview="edit"
+                      height={300}
+                    />
+                  </Suspense>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -299,12 +307,14 @@ export default function Tours() {
               <div className="grid gap-2">
                 <Label htmlFor="info">Additional Info (Optional)</Label>
                 <div data-color-mode="light">
-                  <MDEditor
-                    value={formData.info}
-                    onChange={(value) => setFormData({ ...formData, info: value || '' })}
-                    preview="edit"
-                    height={200}
-                  />
+                  <Suspense fallback={editorFallback(200)}>
+                    <MDEditor
+                      value={formData.info}
+                      onChange={(value) => setFormData({ ...formData, info: value || '' })}
+                      preview="edit"
+                      height={200}
+                    />
+                  </Suspense>
                 </div>
               </div>
             </div>
