@@ -124,7 +124,10 @@ export default function TourDetail() {
     }
   }
 
-  if (isLoading) {
+  // Only show the full-page loader on first load. Replacing the page on a refresh
+  // unmounts the open Dialog mid-close, which leaves Radix's scroll lock and
+  // `pointer-events: none` stuck on <body> (frozen, unscrollable page).
+  if (isLoading && !tour) {
     return <div className="container mx-auto py-10 text-center">Loading...</div>
   }
 

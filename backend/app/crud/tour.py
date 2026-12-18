@@ -30,9 +30,10 @@ async def update_tour(tour_id: UUID, tour: TourUpdate) -> Tour | None:
 
     update_data = tour.model_dump(exclude_unset=True)
 
-    await Tour.update(update_data, Tour.id==tour_id)
+    if update_data:
+        await Tour.update(update_data, Tour.id == tour_id)
 
-    return db_tour
+    return await get_tour(tour_id)
 
 
 async def delete_tour(tour_id: UUID) -> bool:

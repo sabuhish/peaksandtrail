@@ -13,7 +13,7 @@ async def get_participants(tour_id: UUID | None = None, skip: int = 0, limit: in
 
 
 async def get_participant(participant_id: UUID) -> Participant | None:
-    return await Participant.select_one(Participant.participant_id==participant_id)
+    return await Participant.select_one(Participant.id == participant_id)
 
 
 async def create_participant(participant: ParticipantCreate) -> Participant:
@@ -25,9 +25,12 @@ async def create_participant(participant: ParticipantCreate) -> Participant:
 async def update_participant(
     participant_id: UUID, participant: ParticipantUpdate
 ) -> Participant | None:
-    db_participant = await Participant.update(Participant.id==participant_id, participant.model_dump(exclude_unset=True))
-    
-    return db_participant
+    data = participant.model_dump(exclude_unset=True)
+    if data:
+        updated_id = await Participant.update(data, Participant.id == participant_id)
+        if updated_id is None:
+            return None
+    return await get_participant(participant_id)
 
 
 
