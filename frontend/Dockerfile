@@ -24,6 +24,9 @@ RUN npm install -g serve
 
 COPY --from=builder /app/dist ./dist
 
+# Run as the image's unprivileged "node" user instead of root.
+USER node
+
 EXPOSE 5173
 
 CMD ["serve", "-s", "dist", "-l", "5173"]

@@ -23,6 +23,8 @@ services:
       timeout: 5s
       retries: 5
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
 
   backend:
     build:
@@ -36,8 +38,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
-
     restart: unless-stopped
+    # Non-root user (see Dockerfile), no extra kernel privileges, capped memory.
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 384m
 
   frontend:
     build:
@@ -51,6 +56,9 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 256m
 
 volumes:
   postgres_data:
